@@ -7,7 +7,7 @@
 
 int main()
 {
-   Screen screen(200,1000,"masterMind");
+   Screen screen(400,1000,"masterMind");
    bool   stop      = false;
    bool   keys[256] = {};
    bool   mouseC[3] = {};
@@ -40,6 +40,12 @@ int main()
       scanf("%u",&Oinput);
       printf("\ngreenA:");
       scanf("%u",&Ginput);
+
+      comp.lastGreens[timesT]  = Ginput;
+      comp.lastOranges[timesT] = Oinput;
+
+      for(unsigned i = 0; i <= timesT; ++ i)
+         comp.drawAnswers(i,&screen);
 
       for(unsigned i = 0; i < 4096; ++i)
       {

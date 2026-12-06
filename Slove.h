@@ -10,7 +10,11 @@ public:
    Slove()
    {
       for(unsigned i = 0; i < 80; ++i)
-         rectL[i] = makeRect(((i % 4) * 50),((i / 4) * 50),50,50);
+      {
+         rectL[i]       = makeRect(((i % 4) * 50)+100,((i / 4) * 50),50,50);
+         rectLGreen[i]  = makeRect(((i % 4) * 25),((i / 4) * 50),24,50);
+         rectLOrange[i] = makeRect(((i % 4) * 25)+301,((i / 4) * 50),24,50);
+      }
    }
 
    void getColourList(unsigned index,unsigned * base7I)
@@ -32,6 +36,18 @@ public:
       for(unsigned x = 0; x < 4; ++x)
       {
          screen->blitR(&rectL[level*4+x],colourL[colourList[x]]);
+      }
+   }
+
+   void drawAnswers(unsigned level,Screen* screen)
+   {
+      for(unsigned x = 0; x < 4; ++x)
+      {
+         if(x < lastGreens[level])
+            screen->blitR(&rectLGreen[level*4+(3-x)],0x00FF00FF);
+
+         if(x < lastOranges[level])
+            screen->blitR(&rectLOrange[level*4+x],0xFFA500FF);
       }
    }
 
@@ -127,7 +143,11 @@ public:
                           0x4C4444FF};
    unsigned      numDel = 0;
    unsigned      lastGuesses[20];
+   unsigned      lastGreens[20];
+   unsigned      lastOranges[20];
    unsigned      guess;
    Guesses<4096> guesses;
    SDL_Rect      rectL[80];
+   SDL_Rect      rectLGreen[80];
+   SDL_Rect      rectLOrange[80];
 };
