@@ -37,12 +37,25 @@ public:
 
    void answer(unsigned index,unsigned * answers)
    {
+      answers[0] = 0;
+      answers[1] = 0;
+
       unsigned lastG[4];
       unsigned checkG[4];
       bool     gotOCG[4] = {};
       bool     gotOLG[4] = {};
       getColourList(index,checkG);
       getColourList(guess,lastG);
+
+//      printf("\nchecker:");
+  //    for(unsigned ic = 0; ic < 4; ++ic)
+    //     printf("%u",checkG[ic]);
+      //printf("\n");
+      
+//      printf("lastG:");
+  //    for(unsigned il = 0; il < 4; ++il)
+    //     printf("%u",lastG[il]);
+      //printf("\n");
 
       for(unsigned iC = 0;iC < 4;++iC)
       {
@@ -72,20 +85,12 @@ public:
  
    void delGuess(unsigned greenA,unsigned orangeA,unsigned index)
    {
-//      printf("checker:");
-  //    for(unsigned ic = 0; ic < 4; ++ic)
-    //     printf("%u",checkG[ic]);
-      //printf("\n");
-      
-//      printf("lastG:");
-  //    for(unsigned il = 0; il < 4; ++il)
-    //     printf("%u",lastG[il]);
-      //printf("\n");
-
       unsigned answers[2];
       answer(index,answers);
 
-      if(check(answers,&numDel,greenA,orangeA))
+//      printf("Ganswer:%u Oanswer:%u",answers[0],answers[1]);
+      
+      if(not check(answers,&numDel,greenA,orangeA))
       {
          guesses[index] = false;
       }
@@ -95,13 +100,13 @@ public:
    {
       if(answers[0] != greenA)
       {
-        return false;
         *numDelI += 1;
+        return false;
       }
       if(answers[1] != orangeA)
       {
-        return false;
         *numDelI += 1;
+        return false;
       }
       return true;
    }

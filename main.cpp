@@ -25,9 +25,9 @@ int main()
    {
       comp.chooseGuess(timesT);
 
+
       for(unsigned i = 0;i <= timesT;++i)
       {
-         printf("lastGuess:%u\n",comp.lastGuesses[i]);
          comp.getColourList(comp.lastGuesses[i],guess);
          comp.draw(guess,i,&screen);
       }
@@ -40,7 +40,6 @@ int main()
       scanf("%u",&Oinput);
       printf("\ngreenA:");
       scanf("%u",&Ginput);
-      printf("\ndone\n");
 
       for(unsigned i = 0; i < 4096; ++i)
       {
