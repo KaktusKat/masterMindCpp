@@ -51,7 +51,7 @@ public:
       }
    }
 
-   void answer(unsigned index,unsigned * answers)
+   void answer(unsigned index,unsigned check,unsigned * answers)
    {
       answers[0] = 0;
       answers[1] = 0;
@@ -61,7 +61,7 @@ public:
       bool     gotOCG[4] = {};
       bool     gotOLG[4] = {};
       getColourList(index,checkG);
-      getColourList(guess,lastG);
+      getColourList(check,lastG);
 
 //      printf("\nchecker:");
   //    for(unsigned ic = 0; ic < 4; ++ic)
@@ -102,7 +102,7 @@ public:
    void delGuess(unsigned greenA,unsigned orangeA,unsigned index)
    {
       unsigned answers[2];
-      answer(index,answers);
+      answer(index,guess,answers);
 
 //      printf("Ganswer:%u Oanswer:%u",answers[0],answers[1]);
       
@@ -129,18 +129,64 @@ public:
 
    void chooseGuess(unsigned timesT)
    {
-      guess               = guesses.getRandSetIndex();
+      unsigned maxNumDel = 0;
+      unsigned bestI     = 0;
+
+      for(unsigned i = 0; i < 4096; ++i)
+      {
+         if(guesses[i])
+         {
+            unsigned minNumDel = 4096;
+            unsigned minI      = 0;
+
+            for(unsigned possA = 0; possA < 13; ++possA)
+            {
+                unsigned orangePA = possiableA[possA * 2];
+                unsigned greenPA  = possiableA[possA * 2 + 1];
+                unsigned numDelI  = 0;           
+
+                for(unsigned iC = 0; iC < 4096; ++iC)
+                {
+                   if(guesses[iC])
+                   {
+                      unsigned answers[2];
+                      answer(iC,i,answers);
+
+                      check(answers,&numDelI,greenPA,orangePA);
+
+                      if(numDelI < minNumDel)
+                      {
+                          minNumDel = numDelI;
+                          minI      = iC;
+                      }
+                   }
+                }
+
+                if(minNumDel > maxNumDel)
+                {
+                   maxNumDel = minNumDel;
+                   bestI     = minI;
+                }
+            }
+         }
+      }
+
+      guess               = bestI;
       lastGuesses[timesT] = guess;
    }
 
-   uint32_t colourL[8] = {0xFF0000FF,
-                          0x00FF00FF,
-                          0x0000FFFF,
-                          0xFFFF00FF,
-                          0xFF009AFF,
-                          0xFF975BFF,
-                          0xFFFFFFFF,
-                          0x4C4444FF};
+   uint32_t colourL[8] = {0xFF0000FF,  //red
+                          0x00FF00FF,  //green
+                          0x0000FFFF,  //blue
+                          0xFFFF00FF,  //yellow
+                          0xFF009AFF,  //pink
+                          0xFF975BFF,  //beige
+                          0xFFFFFFFF,  //white
+                          0x4C4444FF}; //sliver
+   unsigned      possiableA[26] = {0,0, 0,1, 0,2, 0,3, 0,4,
+                                   1,0, 1,1, 1,2, 1,3,
+                                   2,0, 2,1, 2,2,
+                                   3,0}; 
    unsigned      numDel = 0;
    unsigned      lastGuesses[20];
    unsigned      lastGreens[20];
