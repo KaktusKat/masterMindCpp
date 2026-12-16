@@ -47,7 +47,7 @@ int main()
       for(unsigned i = 0; i <= timesT; ++ i)
          comp.drawAnswers(i,&screen);
 
-      for(unsigned i = 0; i < 4096; ++i)
+      for(unsigned i = 0; i < 1296; ++i)
       {
          if(comp.guesses[i])
            comp.delGuess(Ginput,Oinput,i);
@@ -58,3 +58,4 @@ int main()
    }
 
 }
+

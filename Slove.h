@@ -24,9 +24,9 @@ public:
       for(unsigned i = 0; i < 4; ++i)
          base7I[i] = 0;
 
-      for(; index != 0; index/=8)
+      for(; index != 0; index/=6)
       {
-         base7I[timesT] = (index % 8);
+         base7I[timesT] = (index % 6);
          timesT         += 1;
       }
    }
@@ -132,11 +132,11 @@ public:
       unsigned maxNumDel = 0;
       unsigned bestI     = 0;
 
-      for(unsigned i = 0; i < 4096; ++i)
+      for(unsigned i = 0; i < 1296; ++i)
       {
          if(guesses[i])
          {
-            unsigned minNumDel = 4096;
+            unsigned minNumDel = 10000;
             unsigned minI      = 0;
 
             for(unsigned possA = 0; possA < 13; ++possA)
@@ -145,7 +145,7 @@ public:
                 unsigned greenPA  = possiableA[possA * 2 + 1];
                 unsigned numDelI  = 0;           
 
-                for(unsigned iC = 0; iC < 4096; ++iC)
+                for(unsigned iC = 0; iC < 1296; ++iC)
                 {
                    if(guesses[iC])
                    {
@@ -153,21 +153,23 @@ public:
                       answer(iC,i,answers);
 
                       check(answers,&numDelI,greenPA,orangePA);
-
-                      if(numDelI < minNumDel)
-                      {
-                          minNumDel = numDelI;
-                          minI      = iC;
-                      }
                    }
                 }
 
-                if(minNumDel > maxNumDel)
+                if(numDelI < minNumDel)
                 {
-                   maxNumDel = minNumDel;
-                   bestI     = minI;
+                   minNumDel = numDelI;
+                   minI      = i;
                 }
+
             }
+
+            if(minNumDel > maxNumDel or numDel == 1295)
+            {
+               maxNumDel = minNumDel;
+               bestI     = minI;
+            }
+
          }
       }
 
@@ -192,7 +194,7 @@ public:
    unsigned      lastGreens[20];
    unsigned      lastOranges[20];
    unsigned      guess;
-   Guesses<4096> guesses;
+   Guesses<1296> guesses;
    SDL_Rect      rectL[80];
    SDL_Rect      rectLGreen[80];
    SDL_Rect      rectLOrange[80];
