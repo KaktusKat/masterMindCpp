@@ -174,6 +174,7 @@ public:
       }
 
       guess               = bestI;
+  //    printf("\n%u\n",timesT);
       lastGuesses[timesT] = guess;
    }
 
@@ -193,7 +194,7 @@ public:
    unsigned      lastGuesses[20];
    unsigned      lastGreens[20];
    unsigned      lastOranges[20];
-   unsigned      guess;
+   unsigned      guess{0};
    Guesses<1296> guesses;
    SDL_Rect      rectL[80];
    SDL_Rect      rectLGreen[80];

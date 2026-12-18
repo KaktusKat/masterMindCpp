@@ -19,8 +19,6 @@ int main()
    int      timesT = 0;
    Slove comp;
 
-   SDL_Rect testR = makeRect(0,0,50,50);
-
    while(not stop)
    {
       comp.chooseGuess(timesT);
