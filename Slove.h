@@ -1,3 +1,4 @@
+#include <cassert>
 #include <ctime>
 #include "Guesses.h"
 #include "Screen.h"
@@ -63,15 +64,30 @@ public:
       getColourList(index,checkG);
       getColourList(check,lastG);
 
-//      printf("\nchecker:");
-  //    for(unsigned ic = 0; ic < 4; ++ic)
-    //     printf("%u",checkG[ic]);
-      //printf("\n");
-      
-//      printf("lastG:");
-  //    for(unsigned il = 0; il < 4; ++il)
-    //     printf("%u",lastG[il]);
-      //printf("\n");
+#if 0
+      if(index == 443)
+      {
+         printf("\nchecker:");
+         for(unsigned ic = 0; ic < 4; ++ic)
+            printf("%u",checkG[ic]);
+         printf("\n");
+       
+         printf("lastG:");
+         for(unsigned il = 0; il < 4; ++il)
+            printf("%u",lastG[il]);
+         printf("\n");
+       }
+#endif
+
+      for(unsigned i = 0; i < 4; ++i)
+      {
+         if(checkG[i] == lastG[i])
+         {
+            answers[0] += 1;
+            gotOLG[i] = true;
+            gotOCG[i] = true;
+         }
+      }
 
       for(unsigned iC = 0;iC < 4;++iC)
       {
@@ -79,37 +95,29 @@ public:
          {
             if(checkG[iC] == lastG[iL])
             {
-               if(iL == iC)
+               if((not gotOCG[iC] and not gotOLG[iL]) and not (iC == iL))
                {
-                 answers[0] += 1;
-                 if(gotOCG[iC] or gotOLG[iL])
-                    answers[1] -= 1; 
-                 gotOLG[iL] = true;
-                 gotOCG[iC] = true;
-               }
-
-               else if (not gotOCG[iC] and not gotOLG[iL])
-               {
-                 gotOLG[iL] = true;
-                 gotOCG[iC] = true;
+                 gotOLG[iL]  = true;
+                 gotOCG[iC]  = true;
                  answers[1] += 1;
                }
             }
          }
       }
+ //     printf("gotOLG:%u,%u,%u,%u gotOCG:%u,%u,%u,%u\n",gotOCG[0],gotOCG[1],gotOCG[2],gotOCG[3],gotOLG[0],gotOLG[1],gotOLG[2],gotOLG[3]);
    }
  
-   void delGuess(unsigned greenA,unsigned orangeA,unsigned index)
+   bool delGuess(unsigned greenA,unsigned orangeA,unsigned index,unsigned * green = 0,unsigned * orange = 0)
    {
       unsigned answers[2];
       answer(index,guess,answers);
 
-//      printf("Ganswer:%u Oanswer:%u",answers[0],answers[1]);
-      
       if(not check(answers,&numDel,greenA,orangeA))
       {
          guesses[index] = false;
+         return true;
       }
+      return false;
    }
 
    bool check(unsigned * answers,unsigned * numDelI,unsigned greenA,unsigned orangeA)
@@ -131,50 +139,62 @@ public:
    {
       unsigned maxNumDel = 0;
       unsigned bestI     = 0;
+      bool     guessLock = false;
 
       for(unsigned i = 0; i < 1296; ++i)
       {
-         if(guesses[i])
+         unsigned minNumDel = 10000;
+         unsigned minI      = 0;
+
+         for(unsigned possA = 0; possA < 13; ++possA)
          {
-            unsigned minNumDel = 10000;
-            unsigned minI      = 0;
-
-            for(unsigned possA = 0; possA < 13; ++possA)
-            {
-                unsigned orangePA = possiableA[possA * 2];
-                unsigned greenPA  = possiableA[possA * 2 + 1];
-                unsigned numDelI  = 0;           
-
-                for(unsigned iC = 0; iC < 1296; ++iC)
+             unsigned orangePA = possiableA[possA * 2 + 1];
+             unsigned greenPA  = possiableA[possA * 2];
+             unsigned numDelI  = 0;
+             
+             for(unsigned iC = 0; iC < 1296; ++iC)
+             {
+                if(guesses[iC])
                 {
-                   if(guesses[iC])
-                   {
-                      unsigned answers[2];
-                      answer(iC,i,answers);
+                   unsigned answers[2];
+                   answer(i,iC,answers);
 
-                      check(answers,&numDelI,greenPA,orangePA);
-                   }
+
+                   check(answers, &numDelI, greenPA, orangePA);
                 }
-
-                if(numDelI < minNumDel)
-                {
-                   minNumDel = numDelI;
-                   minI      = i;
-                }
-
-            }
-
-            if(minNumDel > maxNumDel or numDel == 1295)
-            {
-               maxNumDel = minNumDel;
-               bestI     = minI;
-            }
+             }
+             if(numDelI < minNumDel)
+             {
+                minNumDel = numDelI;
+                minI      = i;
+             }
 
          }
+
+         if(numDel == 1295 and guesses[i])
+         {
+            maxNumDel = minNumDel;
+            guessLock = true;
+            bestI     = minI;
+         }
+
+
+         if(minNumDel > maxNumDel and not guessLock)
+         {
+            maxNumDel = minNumDel;
+            bestI     = minI; 
+         }
+
       }
 
       guess               = bestI;
-  //    printf("\n%u\n",timesT);
+   //   printf("\npossablity:%u minDel:%u\n",guesses[guess],maxNumDel);
+      if(timesT > 20)
+      {
+        printf("\nno:%u\n",timesT);
+        fflush(stdout);
+        *(volatile int*)0=0;
+      }
       lastGuesses[timesT] = guess;
    }
 

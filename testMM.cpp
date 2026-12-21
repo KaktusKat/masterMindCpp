@@ -13,7 +13,7 @@ int main()
    int      timesT   = 0;
    unsigned maxGuess = 0;
    unsigned maxI     = 0;
-   unsigned average  = 0;
+   float    average  = 0;
    Slove comp;
 
    for(unsigned i = 0; i < 1296; ++i)
@@ -37,7 +37,7 @@ int main()
               comp.delGuess(Ginput,Oinput,i);
          }
 
-         if(comp.numDel == 1295)
+         if(comp.guess == i)
          {
            stop = true;
          }
@@ -45,6 +45,7 @@ int main()
          timesT += 1;
 
        }
+
 
        comp.numDel = 0;
        for(unsigned i = 0; i < 1296; ++i)
@@ -61,9 +62,10 @@ int main()
 
 
    average = average/1296;
-   printf("\naverage:%u max:%u maxI:%u",average,maxGuess,maxI);
+   printf("\naverage:%f max:%u maxI:%u",average,maxGuess,maxI);
    fflush(stdout);
 
 }
+
 
 

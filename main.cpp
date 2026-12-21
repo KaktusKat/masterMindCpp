@@ -36,6 +36,10 @@ int main()
 
       printf("\norangeA:");
       scanf("%u",&Oinput);
+
+      if(Oinput == 100)
+        stop = true;
+
       printf("\ngreenA:");
       scanf("%u",&Ginput);
 
@@ -50,7 +54,7 @@ int main()
          if(comp.guesses[i])
            comp.delGuess(Ginput,Oinput,i);
       }
-      printf("\ndeleted:%u\n",comp.numDel);
+      printf("\ndeleted:%u left:%u\n",comp.numDel,1296-comp.numDel);
 
       timesT += 1;
    }
